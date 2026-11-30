@@ -1,0 +1,91 @@
+name: Build
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  workspace:
+    name: Build with sibling repositories
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: mantis-testcontainers
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/mantis-common
+          path: mantis-common
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/mantis-runtime
+          path: mantis-runtime
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/mantis-publish
+          path: mantis-publish
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/mantis-control-plane-api
+          path: mantis-control-plane-api
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/mantis-executor
+          path: mantis-executor
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/mantis-connectors
+          path: mantis-connectors
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/mantis-examples
+          path: mantis-examples
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/mantis-control-plane
+          path: mantis-control-plane
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/mantis-server-agent
+          path: mantis-server-agent
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build and test
+        working-directory: mantis-testcontainers
+        run: ./gradlew --stacktrace build akkaTest
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-workspace
+          path: "mantis-testcontainers/**/build/test-results/**/*.xml"
+
+  standalone:
+    name: Build against published Mantis artifacts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: mantis-testcontainers
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/mantis-common
+          path: mantis-common
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build and test
+        working-directory: mantis-testcontainers
+        run: ./gradlew --stacktrace build akkaTest
+      - name: Upload test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results-standalone
+          path: "mantis-testcontainers/**/build/test-results/**/*.xml"

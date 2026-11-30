@@ -16,7 +16,7 @@
 
 dependencies {
     api libraries.mantisShaded
-    testImplementation project(":mantis-server:mantis-server-worker-client")
+    testImplementation "io.mantisrx:mantis-server-worker-client:${mantisVersion}"
 
     testImplementation platform('org.junit:junit-bom:5.9.1')
     testImplementation 'org.junit.jupiter:junit-jupiter'
@@ -41,7 +41,18 @@ test.dependsOn writeVersion
 
 // require following tasks to build container images.
 test {
-    dependsOn project(":mantis-source-jobs:mantis-source-job-publish").getTasksByName('mantisZipArtifact', false)
-    dependsOn ':mantis-server:mantis-server-agent:dockerCreateDockerfile'
-    dependsOn ':mantis-control-plane:mantis-control-plane-server:dockerCreateDockerfile'
+    // The images and the job artifact come from the sibling repositories; the
+    // end-to-end test needs the whole workspace checked out.
+    def required = ['mantis-examples', 'mantis-connectors', 'mantis-server-agent', 'mantis-control-plane']
+    def missing = required.findAll { !siblingIncluded(it) }
+    onlyIf('all sibling repositories are checked out') {
+        if (missing) {
+            logger.warn("Skipping ${path}: sibling repositories ${missing} are not checked out")
+        }
+        !missing
+    }
+    dependsOn siblingTask('mantis-examples', ':mantis-examples-sine-function:mantisZipArtifact')
+    dependsOn siblingTask('mantis-connectors', ':mantis-source-job-publish:mantisZipArtifact')
+    dependsOn siblingTask('mantis-server-agent', ':mantis-server-agent:dockerCreateDockerfile')
+    dependsOn siblingTask('mantis-control-plane', ':mantis-control-plane-server:dockerCreateDockerfile')
 }

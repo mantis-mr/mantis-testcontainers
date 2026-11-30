@@ -1,0 +1,30 @@
+{
+  "upstream": "https://github.com/Netflix/mantis",
+  "upstream_branch": "master",
+  "upstream_commit": "a62cebaf833a65463b3e0222640701525950e2b7",
+  "upstream_release": "v5.0.3 (latest tag; HEAD is ahead of it)",
+  "repository": "mantis-testcontainers",
+  "kind": "integration-tests",
+  "modules": [
+    "mantis-testcontainers"
+  ],
+  "unbuilt_modules": [],
+  "path_renames": {
+    "mantis-testcontainers/": "mantis-testcontainers/",
+    "README.md": "UPSTREAM-README.md"
+  },
+  "historical_paths": 1,
+  "requires": [
+    "mantis-common",
+    "mantis-runtime",
+    "mantis-publish",
+    "mantis-control-plane-api",
+    "mantis-executor",
+    "mantis-connectors",
+    "mantis-examples",
+    "mantis-control-plane",
+    "mantis-server-agent"
+  ],
+  "used_by": [],
+  "workspace_version": "5.0.3"
+}

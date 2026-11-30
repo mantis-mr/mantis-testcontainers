@@ -109,7 +109,7 @@ public class TestContainerHelloWorld {
     private static final OkHttpClient HTTP_CLIENT = new OkHttpClient();
     private static final ObjectMapper mapper = new ObjectMapper();
 
-    private static final Path path = Paths.get("../mantis-control-plane/mantis-control-plane-server/build/docker/Dockerfile");
+    private static final Path path = Paths.get("../../mantis-control-plane/mantis-control-plane-server/build/docker/Dockerfile");
     public static final String JAVA_OPTS = "--add-opens java.base/java.lang=ALL-UNNAMED --add-opens java.base/sun.net"
         + ".util=ALL-UNNAMED -agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=0.0.0.0:5005";
     private static ImageFromDockerfile controlPlaneDockerFile;
@@ -167,7 +167,7 @@ public class TestContainerHelloWorld {
         controlPlaneHost = controlPlaneLeader.getHost();
         controlPlanePort = controlPlaneLeader.getMappedPort(CONTROL_PLANE_API_PORT);
 
-        Path agentDockerFilePath = Paths.get("../mantis-server/mantis-server-agent/build/docker/Dockerfile");
+        Path agentDockerFilePath = Paths.get("../../mantis-server-agent/mantis-server-agent/build/docker/Dockerfile");
         log.info("Building agent image from: {}", agentDockerFilePath);
         agentDockerFile =
             new ImageFromDockerfile("localhost/testcontainers/mantis_agent_" + Base58.randomString(4).toLowerCase())
@@ -344,7 +344,7 @@ public class TestContainerHelloWorld {
         // setup sample job artifact
         MountableFile sampleArtifact = MountableFile.forHostPath(
             Paths.get(String.format(
-                "../mantis-examples/mantis-examples-sine-function/build/distributions/mantis-examples-sine-function-%s.zip",
+                "../../mantis-examples/mantis-examples-sine-function/build/distributions/mantis-examples-sine-function-%s.zip",
                 Utils.getBuildVersion())));
 
         return USE_LOCAL_BUILT_IMAGE ?

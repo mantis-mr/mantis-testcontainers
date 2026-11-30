@@ -14,68 +14,31 @@
  * limitations under the License.
  */
 
-plugins {
-    id 'com.gradle.enterprise' version '3.18.1'
+pluginManagement {
+    // Shared build conventions (plugin id 'io.mantisrx.conventions').
+    // They live in the mantis-common repository, which must be checked out
+    // next to this one.
+    def buildLogic = file('../mantis-common/build-logic')
+    if (!buildLogic.isDirectory()) {
+        throw new GradleException("Clone https://github.com/mantis-mr/mantis-common.git into ${buildLogic.parentFile}: " +
+            'it holds the shared build conventions')
+    }
+    includeBuild(buildLogic)
 }
 
-rootProject.name = 'mantis'
-
-include 'mantis-client'
-include 'mantis-common'
-include 'mantis-common-akka'
-include 'mantis-jm-akka'
-include 'mantis-common-serde'
-
-include 'mantis-connectors:mantis-connector-iceberg'
-include 'mantis-connectors:mantis-connector-job-source'
-include 'mantis-connectors:mantis-connector-kafka'
-include 'mantis-connectors:mantis-connector-publish'
-
-include 'mantis-control-plane:mantis-control-plane-client'
-include 'mantis-control-plane:mantis-control-plane-core'
-include 'mantis-control-plane:mantis-control-plane-server'
-include 'mantis-control-plane:mantis-control-plane-dynamodb'
-
-include 'mantis-discovery-proto'
-
-include 'mantis-examples:mantis-examples-core'
-include 'mantis-examples:mantis-examples-groupby-sample'
-include 'mantis-examples:mantis-examples-jobconnector-sample'
-include 'mantis-examples:mantis-examples-mantis-publish-sample'
-//todo(sundaram): https://github.com/Netflix/mantis/issues/267
-//include 'mantis-examples:mantis-examples-mantis-publish-web-sample'
-include 'mantis-examples:mantis-examples-sine-function'
-include 'mantis-examples:mantis-examples-synthetic-sourcejob'
-include 'mantis-examples:mantis-examples-twitter-sample'
-include 'mantis-examples:mantis-examples-wordcount'
-
-include 'mantis-network'
-
-include ':mantis-publish:mantis-publish-core'
-include ':mantis-publish:mantis-publish-netty'
-include ':mantis-publish:mantis-publish-netty-guice'
-
-include 'mantis-remote-observable'
-include 'mantis-runtime'
-include 'mantis-runtime-loader'
-include 'mantis-runtime-autoscaler-api'
-include 'mantis-runtime-executor'
-include 'mantis-rxcontrol'
-
-include 'mantis-source-jobs:mantis-source-job-kafka'
-include 'mantis-source-jobs:mantis-source-job-publish'
-
-include 'mantis-server:mantis-server-agent'
-include 'mantis-server:mantis-server-worker-client'
-
-include 'mantis-shaded'
+rootProject.name = 'mantis-testcontainers'
 
 include 'mantis-testcontainers'
 
-gradleEnterprise {
-    buildScan {
-        publishAlways()
-        termsOfServiceUrl = 'https://gradle.com/terms-of-service'
-        termsOfServiceAgree = 'yes'
+// Sibling repositories with modules this build uses. A checkout next to this
+// one is included in the build and replaces the published io.mantisrx
+// artifacts (composite build), so changes there are visible here without
+// publishing; without a checkout the published release is used.
+['mantis-common', 'mantis-runtime', 'mantis-publish', 'mantis-control-plane-api', 'mantis-executor', 'mantis-connectors', 'mantis-examples', 'mantis-control-plane', 'mantis-server-agent'].each { sibling ->
+    def dir = file("../${sibling}")
+    if (new File(dir, 'settings.gradle').isFile()) {
+        includeBuild(dir)
+    } else {
+        logger.lifecycle("Sibling repository ${sibling} not checked out; using its published artifacts")
     }
 }

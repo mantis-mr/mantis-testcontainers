@@ -1,0 +1,57 @@
+{
+  "environment": {
+    "image": "gradle:8.14-jdk17-jammy (JDK 17.0.21)",
+    "gradle_wrapper": "8.11.1",
+    "command": "./gradlew build akkaTest",
+    "maven_central": "via https://maven-central.storage-download.googleapis.com/maven2/ (Gradle init script on the build host only; not part of the repositories)",
+    "host_notes": [
+      "example.com is pinned in the build container's /etc/hosts: LeaderRedirectionRouteTest (mantis-control-plane-server) resolves it, and DNS lookups of external names hang on the build host. The unmodified monorepo fails that test the same way without the pin."
+    ]
+  },
+  "workspace": {
+    "result": "FAILED",
+    "siblings_checked_out": [
+      "mantis-common",
+      "mantis-runtime",
+      "mantis-publish",
+      "mantis-control-plane-api",
+      "mantis-executor",
+      "mantis-connectors",
+      "mantis-examples",
+      "mantis-control-plane",
+      "mantis-server-agent"
+    ],
+    "note": "Without network access for Docker image builds the end-to-end test cannot build the service images (apt-get in the generated Dockerfiles). On the build host it was run once more with an uncommitted change passing the host's HTTP proxy as image build arguments; that run is end_to_end below."
+  },
+  "end_to_end": {
+    "result": "SUCCESSFUL",
+    "tests": {
+      "tests": 2,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "modules": {
+      "mantis-testcontainers": {
+        "tests": 2,
+        "failures": 0,
+        "errors": 0,
+        "skipped": 0
+      }
+    }
+  },
+  "standalone": {
+    "result": "SUCCESSFUL",
+    "tests": {
+      "tests": 0,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "modules": {},
+    "siblings_checked_out": [
+      "mantis-common"
+    ],
+    "note": "Other Mantis modules resolved from the published io.mantisrx 5.0.3 artifacts. The end-to-end test is skipped without the sibling repositories that build the images."
+  }
+}
